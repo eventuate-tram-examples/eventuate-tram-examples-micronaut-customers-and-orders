@@ -1,11 +1,16 @@
 dependencies {
-    compile project(":order-history-service-common")
-    compile project(":customer-service-api-web")
-    compile project(":order-service-api-web")
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
 
-    compile "org.springframework.boot:spring-boot-starter-web:$springBootVersion"
+    testImplementation project(":order-history-service-common")
+    testImplementation project(":customer-service-api-web")
+    testImplementation project(":order-service-api-web")
 
-    testCompile "io.eventuate.util:eventuate-util-test:$eventuateUtilVersion"
-    testCompile "org.springframework.boot:spring-boot-starter-test:${springBootVersion}"
+    testImplementation "io.eventuate.util:eventuate-util-test:$eventuateUtilVersion"
+    testImplementation "io.micronaut:micronaut-http-client"
+    testImplementation "io.micronaut:micronaut-jackson-databind"
+    testImplementation "org.junit.jupiter:junit-jupiter"
 }
 
+test {
+    useJUnitPlatform()
+}

@@ -7,7 +7,7 @@ import io.eventuate.examples.tram.ordersandcustomers.commondomain.OrderDetails;
 import io.eventuate.examples.tram.ordersandcustomers.commondomain.OrderState;
 import io.eventuate.tram.events.publisher.ResultWithEvents;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 import static java.util.Collections.singletonList;
 

@@ -9,14 +9,14 @@ import io.eventuate.examples.tram.ordersandcustomers.customers.events.CustomerCr
 import io.eventuate.examples.tram.ordersandcustomers.customers.events.CustomerValidationFailedEvent;
 import io.eventuate.tram.events.publisher.DomainEventPublisher;
 import io.eventuate.tram.events.publisher.ResultWithEvents;
-import io.micronaut.transaction.annotation.TransactionalAdvice;
+import io.micronaut.transaction.annotation.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import javax.inject.Inject;
-import javax.inject.Singleton;
-import javax.persistence.EntityManager;
-import javax.persistence.PersistenceContext;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import java.util.Collections;
 
 @Singleton
@@ -29,7 +29,7 @@ public class CustomerService {
   @PersistenceContext
   private EntityManager entityManager;
 
-  @TransactionalAdvice
+  @Transactional
   public Customer createCustomer(String name, Money creditLimit) {
     ResultWithEvents<Customer> customerWithEvents = Customer.create(name, creditLimit);
     Customer customer = customerWithEvents.result;

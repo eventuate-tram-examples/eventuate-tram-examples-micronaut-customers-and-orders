@@ -7,12 +7,12 @@ import io.eventuate.examples.tram.ordersandcustomers.commondomain.OrderRejectedE
 import io.eventuate.examples.tram.ordersandcustomers.orders.domain.Order;
 import io.eventuate.tram.events.publisher.DomainEventPublisher;
 import io.eventuate.tram.events.publisher.ResultWithEvents;
-import io.micronaut.transaction.annotation.TransactionalAdvice;
+import io.micronaut.transaction.annotation.Transactional;
 
-import javax.inject.Inject;
-import javax.inject.Singleton;
-import javax.persistence.EntityManager;
-import javax.persistence.PersistenceContext;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import java.util.Optional;
 
 import static java.util.Collections.singletonList;
@@ -26,7 +26,7 @@ public class OrderService {
   @PersistenceContext
   private EntityManager entityManager;
 
-  @TransactionalAdvice
+  @Transactional
   public Order createOrder(OrderDetails orderDetails) {
     ResultWithEvents<Order> orderWithEvents = Order.createOrder(orderDetails);
     Order order = orderWithEvents.result;

@@ -4,7 +4,7 @@ import io.eventuate.examples.tram.ordersandcustomers.commondomain.Money;
 import io.eventuate.examples.tram.ordersandcustomers.customers.events.CustomerCreatedEvent;
 import io.eventuate.tram.events.publisher.ResultWithEvents;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.Collections;
 import java.util.Map;
 

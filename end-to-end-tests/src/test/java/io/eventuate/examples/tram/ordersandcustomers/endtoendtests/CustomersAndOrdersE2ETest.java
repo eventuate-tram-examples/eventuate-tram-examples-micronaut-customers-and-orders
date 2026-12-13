@@ -10,45 +10,40 @@ import io.eventuate.examples.tram.ordersandcustomers.orders.webapi.CreateOrderRe
 import io.eventuate.examples.tram.ordersandcustomers.orders.webapi.CreateOrderResponse;
 import io.eventuate.examples.tram.ordersandcustomers.orders.webapi.GetOrderResponse;
 import io.eventuate.util.test.async.Eventually;
-import org.junit.Assert;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
-import org.springframework.web.client.RestTemplate;
+import io.micronaut.http.HttpRequest;
+import io.micronaut.http.client.BlockingHttpClient;
+import io.micronaut.http.client.HttpClient;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 
+import java.net.MalformedURLException;
+import java.net.URL;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
-import static org.hamcrest.core.Is.is;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-@RunWith(SpringJUnit4ClassRunner.class)
-@SpringBootTest(classes = CustomersAndOrdersE2ETestConfiguration.class, webEnvironment = SpringBootTest.WebEnvironment.NONE)
-public class CustomersAndOrdersE2ETest{
+public class CustomersAndOrdersE2ETest {
 
-  @Value("${DOCKER_HOST_IP:localhost}")
-  private String hostName;
+  private static HttpClient orderService;
+  private static HttpClient customerService;
+  private static HttpClient orderHistoryService;
 
-  private String baseUrlOrders(String path) {
-    return "http://"+hostName+":8081/" + path;
+  @BeforeAll
+  public static void createClients() throws MalformedURLException {
+    String hostName = System.getenv().getOrDefault("DOCKER_HOST_IP", "localhost");
+    orderService = HttpClient.create(new URL("http://" + hostName + ":8081"));
+    customerService = HttpClient.create(new URL("http://" + hostName + ":8082"));
+    orderHistoryService = HttpClient.create(new URL("http://" + hostName + ":8083"));
   }
 
-  private String baseUrlCustomers(String path) {
-    return "http://" + hostName + ":8082/" + path;
+  @AfterAll
+  public static void closeClients() {
+    orderService.close();
+    customerService.close();
+    orderHistoryService.close();
   }
-
-  private String baseUrlOrderHistory(String path) {
-    return "http://"+hostName+":8083/" + path;
-  }
-
-  @Autowired
-  RestTemplate restTemplate;
 
   @Test
   public void shouldApprove() {
@@ -90,43 +85,34 @@ public class CustomersAndOrdersE2ETest{
 
       assertEquals(2, orders.size());
 
-      assertThat(orders.get(order1Id).getState(), is(OrderState.APPROVED));
-      assertThat(orders.get(order2Id).getState(), is(OrderState.REJECTED));
+      assertEquals(OrderState.APPROVED, orders.get(order1Id).getState());
+      assertEquals(OrderState.REJECTED, orders.get(order2Id).getState());
     });
   }
 
   private CustomerView getCustomerView(Long customerId) {
-    String customerHistoryUrl = baseUrlOrderHistory("customers") + "/" + customerId;
-    ResponseEntity<CustomerView> response = restTemplate.getForEntity(customerHistoryUrl, CustomerView.class);
-
-    assertEquals(HttpStatus.OK, response.getStatusCode());
-
-    Assert.assertNotNull(response);
-
-    return response.getBody();
+    return blocking(orderHistoryService).retrieve(HttpRequest.GET("/customers/" + customerId), CustomerView.class);
   }
 
-
   private Long createCustomer(String name, Money credit) {
-    return restTemplate.postForObject(baseUrlCustomers("customers"),
-            new CreateCustomerRequest(name, credit), CreateCustomerResponse.class).getCustomerId();
+    return blocking(customerService).retrieve(HttpRequest.POST("/customers", new CreateCustomerRequest(name, credit)),
+            CreateCustomerResponse.class).getCustomerId();
   }
 
   private Long createOrder(Long customerId, Money orderTotal) {
-    return restTemplate.postForObject(baseUrlOrders("orders"),
-            new CreateOrderRequest(customerId, orderTotal), CreateOrderResponse.class).getOrderId();
+    return blocking(orderService).retrieve(HttpRequest.POST("/orders", new CreateOrderRequest(customerId, orderTotal)),
+            CreateOrderResponse.class).getOrderId();
   }
 
   private void assertOrderState(Long id, OrderState expectedState) {
     Eventually.eventually(100, 400, TimeUnit.MILLISECONDS, () -> {
-      ResponseEntity<GetOrderResponse> response =
-              restTemplate.getForEntity(baseUrlOrders("orders/" + id), GetOrderResponse.class);
-
-      assertEquals(HttpStatus.OK, response.getStatusCode());
-
-      GetOrderResponse order = response.getBody();
+      GetOrderResponse order = blocking(orderService).retrieve(HttpRequest.GET("/orders/" + id), GetOrderResponse.class);
 
       assertEquals(expectedState, order.getOrderState());
     });
+  }
+
+  private BlockingHttpClient blocking(HttpClient client) {
+    return client.toBlocking();
   }
 }

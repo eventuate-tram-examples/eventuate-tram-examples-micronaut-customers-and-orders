@@ -1,10 +1,8 @@
 buildscript {
     repositories {
-        jcenter()
         mavenCentral()
     }
     dependencies {
-        classpath "org.springframework.boot:spring-boot-gradle-plugin:${springBootVersion}"
         classpath "com.avast.gradle:gradle-docker-compose-plugin:$dockerComposePluginVersion"
     }
 }
@@ -14,9 +12,12 @@ apply plugin: 'docker-compose'
 
 subprojects {
 
-    apply plugin: "java"
-    sourceCompatibility = 1.8
-    targetCompatibility = 1.8
+    apply plugin: "java-library"
+    java {
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(17)
+        }
+    }
 
     repositories {
         mavenCentral()
@@ -29,7 +30,8 @@ subprojects {
 }
 
 dockerCompose {
-    environment.put "EVENTUATE_COMMON_VERSION", eventuateCommonImageVersion
+    environment.put "EVENTUATE_COMMON_DATABASE_VERSION", eventuateCommonDatabaseImageVersion
+    environment.put "EVENTUATE_COMMON_ZOOKEEPER_VERSION", eventuateCommonZookeeperImageVersion
     environment.put "EVENTUATE_MESSAGING_KAFKA_IMAGE_VERSION", eventuateMessagingKafkaImageVersion
     environment.put "EVENTUATE_CDC_VERSION", eventuateCdcImageVersion
     environment.put "EVENTUATE_JAVA_BASE_IMAGE_VERSION", eventuateExamplesBaseImageVersion
@@ -76,3 +78,12 @@ dockerCompose {
 
 mysqlbinlogComposeUp.dependsOn(mysqlbinlogComposeBuild)
 mysqlbinlogComposeUp.dependsOn(mysqlbinlogOnlyComposeUp)
+subprojects {
+    if (!project.name.endsWith("-bom")) {
+        dependencies {
+            implementation platform("io.micronaut.platform:micronaut-platform:$micronautVersion")
+            annotationProcessor platform("io.micronaut.platform:micronaut-platform:$micronautVersion")
+            testAnnotationProcessor platform("io.micronaut.platform:micronaut-platform:$micronautVersion")
+        }
+    }
+}

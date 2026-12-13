@@ -1,11 +1,11 @@
 package io.eventuate.examples.tram.ordersandcustomers.orderhistoryservice.domain;
 
 import io.eventuate.examples.tram.ordersandcustomers.commondomain.Money;
-import io.micronaut.test.annotation.MicronautTest;
+import io.micronaut.test.extensions.junit5.annotation.MicronautTest;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-import javax.inject.Inject;
+import jakarta.inject.Inject;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;

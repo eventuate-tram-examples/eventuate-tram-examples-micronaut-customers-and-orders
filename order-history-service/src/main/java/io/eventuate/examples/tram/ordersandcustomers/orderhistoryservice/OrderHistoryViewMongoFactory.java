@@ -6,7 +6,7 @@ import io.eventuate.examples.tram.ordersandcustomers.orderhistoryservice.domain.
 import io.eventuate.examples.tram.ordersandcustomers.orderhistoryservice.service.OrderHistoryViewService;
 import io.micronaut.context.annotation.Factory;
 
-import javax.inject.Singleton;
+import jakarta.inject.Singleton;
 
 @Factory
 public class OrderHistoryViewMongoFactory {

@@ -12,9 +12,6 @@
     <root level="error">
         <appender-ref ref="STDOUT" />
     </root>
-    <logger name="org.springframework" level='info'>
-    </logger>
-
     <logger name="net.chrisrichardson.eventstore.examples.customersandorders" level='info'>
     </logger>
 

@@ -1,49 +1,46 @@
 plugins {
-    id "io.spring.dependency-management"
     id "java"
-    id "com.github.johnrengelman.shadow" version "4.0.2"
+    id "com.gradleup.shadow" version "8.3.9"
     id "application"
 }
 
-
-dependencyManagement {
-    imports {
-        mavenBom "io.micronaut:micronaut-bom:$micronautVersion"
-    }
-}
-
 dependencies {
-    compile project(":common")
-    compile project(":customer-service-api-web")
-    compile project(":customer-service-api-events")
-    compile project(":order-service-api-events")
+    runtimeOnly "org.yaml:snakeyaml"
+    api project(":common")
+    api project(":customer-service-api-web")
+    api project(":customer-service-api-events")
+    api project(":order-service-api-events")
 
-    compile "io.eventuate.tram.core:eventuate-tram-micronaut-jdbc-kafka"
-    compile "io.eventuate.tram.core:eventuate-tram-micronaut-data-jdbc-optimistic-locking"
+    api "io.eventuate.tram.core.micronaut:eventuate-tram-micronaut-jdbc-kafka"
+    api "io.eventuate.tram.core.micronaut:eventuate-tram-micronaut-data-jdbc-optimistic-locking"
 
     annotationProcessor "javax.persistence:javax.persistence-api:2.2"
     annotationProcessor "io.micronaut:micronaut-inject-java"
-    annotationProcessor "io.micronaut:micronaut-validation"
-    annotationProcessor "io.micronaut.configuration:micronaut-openapi"
-    compile "io.micronaut.sql:micronaut-hibernate-jpa"
-    compile 'io.micronaut.sql:micronaut-jdbc-hikari'
-    compile "io.micronaut:micronaut-inject"
-    compile "io.micronaut:micronaut-validation"
-    compile "io.micronaut:micronaut-runtime"
-    compile "io.micronaut:micronaut-http-server-netty"
-    compile 'io.micronaut:micronaut-management'
-    runtime "ch.qos.logback:logback-classic:1.2.3"
+    annotationProcessor "io.micronaut.validation:micronaut-validation-processor"
+    annotationProcessor "io.micronaut.openapi:micronaut-openapi"
+    api "io.micronaut.sql:micronaut-hibernate-jpa"
+    api "io.micronaut.data:micronaut-data-tx-hibernate"
+    api 'io.micronaut.sql:micronaut-jdbc-hikari'
+    api "io.micronaut:micronaut-inject"
+    api "io.micronaut.validation:micronaut-validation"
+    api "io.micronaut:micronaut-runtime"
+    api "io.micronaut:micronaut-http-server-netty"
+    api "io.micronaut:micronaut-jackson-databind"
+    api 'io.micronaut:micronaut-management'
+    runtimeOnly "ch.qos.logback:logback-classic:1.2.3"
 
-    compile "io.swagger.core.v3:swagger-annotations"
-    compile "io.eventuate.util:eventuate-util-swagger-ui:$eventuateUtilVersion"
+    api "io.swagger.core.v3:swagger-annotations"
+    api "io.eventuate.util:eventuate-util-swagger-ui:$eventuateUtilVersion"
 
-    runtime 'mysql:mysql-connector-java:8.0.21'
-    runtime ('org.postgresql:postgresql:9.4-1200-jdbc41') {
+    runtimeOnly 'mysql:mysql-connector-java:8.0.21'
+    runtimeOnly ('org.postgresql:postgresql:9.4-1200-jdbc41') {
         exclude group: "org.slf4j", module: "slf4j-simple"
     }
 }
 
-mainClassName = "io.eventuate.examples.tram.ordersandcustomers.customers.CustomerServiceMain"
+application {
+    mainClass = "io.eventuate.examples.tram.ordersandcustomers.customers.CustomerServiceMain"
+}
 
 shadowJar {
     mergeServiceFiles()
